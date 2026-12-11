@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WAMler — языковые модели с нуля</title>
+  <meta name="description" content="WAMler — серия компактных языковых моделей, разработанных с нуля студией starlelab. Собственный токенизатор, LLaMA-style архитектура и локальный запуск." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="WAMler — языковые модели с нуля" />
+  <meta property="og:description" content="Серия компактных языковых моделей от starlelab: собственный токенизатор, LLaMA-style архитектура и локальный запуск." />
+  <meta property="og:image" content="wamler.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#fafaf8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+
+  <header class="site-header" id="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="WAMler — на главную">
+        <img src="wamler.png" alt="WAMler" width="376" height="165" />
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
+        <a href="#about">О проекте</a>
+        <a href="#models">Модели</a>
+        <a href="#architecture">Архитектура</a>
+        <a href="#run">Запуск</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+
+      <div class="header-side">
+        <a class="github-link" href="https://github.com/gplyno/WAMler" target="_blank" rel="noopener">GitHub&nbsp;↗</a>
+        <button class="menu-btn" id="menuBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero -->
+    <section class="hero wrap">
+      <div class="hero-text">
+        <p class="kicker">Экспериментальный проект · starlelab</p>
+        <h1>Языковые модели,<br />созданные с нуля.</h1>
+        <p class="lead">
+          WAMler — серия компактных языковых моделей. Собственный токенизатор,
+          LLaMA-style архитектура, полный цикл обучения и запуск на локальном железе.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn--solid" href="#models">Модели</a>
+          <a class="btn btn--line" href="#run">Запустить локально</a>
+        </div>
+      </div>
+
+      <div class="hero-mark">
+        <img src="wamler.png" alt="Логотип WAMler" width="376" height="165" />
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-band" aria-label="Ключевые показатели">
+      <div class="wrap stats-grid">
+        <div class="stat">
+          <span class="stat-label">Параметров, v2</span>
+          <span class="stat-value">~0.5B</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Параметров, v1</span>
+          <span class="stat-value">~180M</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Словарь</span>
+          <span class="stat-value">8192</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Контекст, v2</span>
+          <span class="stat-value">2048</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section wrap" id="about">
+      <div class="section-head">
+        <p class="index">01 — О проекте</p>
+        <h2>Не обёртка над чужой моделью.</h2>
+        <p>
+          WAMler разрабатывается полностью с нуля: свой токенизатор, своя архитектура,
+          свой цикл обучения и конвертер в GGUF. Никаких готовых весов —
+          только открытые текстовые данные и чистый PyTorch.
+        </p>
+      </div>
+
+      <div class="col-grid">
+        <div class="col-item">
+          <h3>С нуля</h3>
+          <p>Архитектура, токенизатор и обучение реализованы вручную — без сторонних предобученных весов.</p>
+        </div>
+        <div class="col-item">
+          <h3>Масштабируется</h3>
+          <p>От ~180M параметров в v1 до 0.5B в v2. Один принцип: больше данных, больше слоёв, лучше качество.</p>
+        </div>
+        <div class="col-item">
+          <h3>Локально</h3>
+          <p>Экспорт в GGUF совместим с llama.cpp и LM Studio. Модель работает без облака и API-ключей.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Models -->
+    <section class="section wrap" id="models">
+      <div class="section-head">
+        <p class="index">02 — Поколения</p>
+        <h2>Две версии. Один путь.</h2>
+        <p>Каждая версия — шаг вперёд: от первых связных английских фраз до более крупной и способной модели.</p>
+      </div>
+
+      <div class="models-grid">
+        <article class="model">
+          <header class="model-head">
+            <h3>WAMler v1</h3>
+            <span class="status">Готово</span>
+          </header>
+          <p class="model-desc">
+            Первая модель: небольшой трансформер, обученный с нуля на английском.
+            Умеет писать настоящие английские слова и строить простые фразы.
+          </p>
+          <dl class="specs">
+            <div><dt>Параметры</dt><dd>~180M</dd></div>
+            <div><dt>Слои</dt><dd>12</dd></div>
+            <div><dt>d_model</dt><dd>768</dd></div>
+            <div><dt>Головы</dt><dd>12</dd></div>
+            <div><dt>Контекст</dt><dd>1024</dd></div>
+            <div><dt>Язык</dt><dd>English</dd></div>
+          </dl>
+          <p class="model-meta">LLaMA-style · GGUF · MIT</p>
+        </article>
+
+        <article class="model">
+          <header class="model-head">
+            <h3>WAMler v2</h3>
+            <span class="status">В разработке</span>
+          </header>
+          <p class="model-desc">
+            Текущее поколение: увеличенная модель с более широким контекстом
+            и собственной идентичностью. Шаг к диалоговому ассистенту.
+          </p>
+          <dl class="specs">
+            <div><dt>Параметры</dt><dd>~0.5B</dd></div>
+            <div><dt>Слои</dt><dd>24</dd></div>
+            <div><dt>d_model</dt><dd>1024</dd></div>
+            <div><dt>Головы</dt><dd>16</dd></div>
+            <div><dt>Контекст</dt><dd>2048</dd></div>
+            <div><dt>Язык</dt><dd>English</dd></div>
+          </dl>
+          <p class="model-meta">LLaMA-style · RoPE · SwiGLU</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section wrap" id="architecture">
+      <div class="section-head">
+        <p class="index">03 — Под капотом</p>
+        <h2>LLaMA-style архитектура</h2>
+        <p>Классический decoder-only Transformer с современными компонентами, проверенными на больших моделях.</p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="diagram" aria-label="Схема архитектуры модели">
+          <div class="diagram-row">Token Embedding <span>vocab 8192</span></div>
+          <div class="diagram-arrow">↓</div>
+          <div class="diagram-stack">
+            <div class="diagram-row">RMSNorm → Attention (RoPE)</div>
+            <div class="diagram-row">RMSNorm → SwiGLU FFN</div>
+            <div class="diagram-note">× 12 / 24 слоя</div>
+          </div>
+          <div class="diagram-arrow">↓</div>
+          <div class="diagram-row">RMSNorm → LM Head <span>next-token</span></div>
+        </div>
+
+        <ol class="feature-list">
+          <li>
+            <h3>RMSNorm</h3>
+            <p>Pre-norm нормализация для стабильного обучения глубоких сетей.</p>
+          </li>
+          <li>
+            <h3>RoPE</h3>
+            <p>Rotary Positional Embeddings — относительные позиции без обучаемых параметров.</p>
+          </li>
+          <li>
+            <h3>SwiGLU</h3>
+            <p>Гейтовая активация FFN — лучшее качество при том же бюджете параметров.</p>
+          </li>
+          <li>
+            <h3>Byte-level BPE</h3>
+            <p>Полное покрытие любого текста без <code>&lt;unk&gt;</code>, совместимость с llama.cpp.</p>
+          </li>
+          <li>
+            <h3>Causal Attention</h3>
+            <p>Причинно-маскированное self-attention: модель предсказывает следующий токен.</p>
+          </li>
+          <li>
+            <h3>Mixed Precision</h3>
+            <p>Обучение в fp16/bf16 с gradient accumulation на одной потребительской GPU.</p>
+          </li>
+        </ol>
+      </div>
+
+      <div class="table-wrap">
+        <table class="spec-table">
+          <caption>Сравнение конфигураций</caption>
+          <thead>
+            <tr>
+              <th scope="col">Параметр</th>
+              <th scope="col">WAMler v1</th>
+              <th scope="col">WAMler v2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Параметры</td><td>~180M</td><td>~0.5B</td></tr>
+            <tr><td>Слои</td><td>12</td><td>24</td></tr>
+            <tr><td>Головы внимания</td><td>12</td><td>16</td></tr>
+            <tr><td>d_model</td><td>768</td><td>1024</td></tr>
+            <tr><td>FFN intermediate</td><td>2048</td><td>4096</td></tr>
+            <tr><td>Контекст</td><td>1024</td><td>2048</td></tr>
+            <tr><td>Словарь</td><td>8192</td><td>8192</td></tr>
+            <tr><td>rope_theta</td><td>10000</td><td>10000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Run -->
+    <section class="section wrap" id="run">
+      <div class="section-head">
+        <p class="index">04 — Локальный запуск</p>
+        <h2>Работает на твоём железе</h2>
+        <p>Модель экспортируется в GGUF и запускается в LM Studio или llama.cpp. Никаких облаков и API-ключей.</p>
+      </div>
+
+      <div class="run-grid">
+        <div class="code-block">
+          <div class="code-head">
+            <span>generate.py</span>
+            <button class="copy-btn" data-copy="python generate.py --prompt &quot;Once upon a time&quot; --max-new-tokens 200" aria-label="Скопировать команду">Копировать</button>
+          </div>
+          <pre><code>python generate.py \
+  --prompt "Once upon a time" \
+  --max-new-tokens 200</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-head">
+            <span>export_gguf.py</span>
+            <button class="copy-btn" data-copy="python export_gguf.py --checkpoint checkpoints/wamler_best.pt --out exports/wamler-v1.fp16.gguf" aria-label="Скопировать команду">Копировать</button>
+          </div>
+          <pre><code>python export_gguf.py \
+  --checkpoint checkpoints/wamler_best.pt \
+  --out exports/wamler-v1.fp16.gguf</code></pre>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <h3>Зависимости</h3>
+          <p>Python 3.10+, PyTorch с CUDA и пакет <code>gguf</code>.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <h3>Чекпоинт</h3>
+          <p>Скрипты токенизатора и обучения лежат в репозитории модели.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <h3>LM Studio</h3>
+          <p>Положи <code>.gguf</code> в папку моделей — и общайся локально.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="section wrap" id="roadmap">
+      <div class="section-head">
+        <p class="index">05 — Roadmap</p>
+        <h2>Что дальше</h2>
+      </div>
+
+      <ol class="roadmap">
+        <li>
+          <span class="roadmap-status">Готово</span>
+          <div>
+            <h3>WAMler v1 (~180M)</h3>
+            <p>Архитектура, собственный BPE-токенизатор, смешанный англоязычный датасет и экспорт в GGUF.</p>
+          </div>
+        </li>
+        <li>
+          <span class="roadmap-status">Готово</span>
+          <div>
+            <h3>Инфраструктура обучения</h3>
+            <p>Цикл обучения с mixed precision, gradient accumulation и чекпоинтами.</p>
+          </div>
+        </li>
+        <li>
+          <span class="roadmap-status">В работе</span>
+          <div>
+            <h3>WAMler v2 (~0.5B)</h3>
+            <p>Больше параметров (24 слоя, d_model 1024), контекст 2048 и собственная идентичность.</p>
+          </div>
+        </li>
+        <li>
+          <span class="roadmap-status">План</span>
+          <div>
+            <h3>Инструкт-тюнинг</h3>
+            <p>Диалоговый режим: модель отвечает на инструкции, а не просто продолжает текст.</p>
+          </div>
+        </li>
+        <li>
+          <span class="roadmap-status">План</span>
+          <div>
+            <h3>Мультиязычность</h3>
+            <p>Расширение словаря и данных за пределы английского языка.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Team -->
+    <section class="section wrap" id="team">
+      <div class="section-head">
+        <p class="index">06 — Команда</p>
+        <h2>starlelab</h2>
+        <p>
+          Независимая студия, создающая ИИ-модели с нуля. WAMler — её флагманский проект:
+          от токенизатора до запуска на локальном железе.
+        </p>
+      </div>
+
+      <div class="team-row">
+        <div class="person">
+          <span class="person-initial">G</span>
+          <div>
+            <strong>gplyno</strong>
+            <span>Основатель и главный разработчик</span>
+          </div>
+        </div>
+        <p class="team-note">Лицензия MIT · Данные принадлежат их авторам</p>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <div class="wrap cta-inner">
+        <div>
+          <h2>Следи за развитием WAMler</h2>
+          <p>Модель продолжает учиться. Следующая версия — ближе, чем кажется.</p>
+        </div>
+        <a class="btn btn--light" href="https://github.com/gplyno/WAMler" target="_blank" rel="noopener">GitHub&nbsp;↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-top">
+      <a class="brand brand--footer" href="#top" aria-label="WAMler — наверх">
+        <img src="wamler.png" alt="WAMler" width="376" height="165" />
+      </a>
+      <nav class="footer-nav" aria-label="Навигация в подвале">
+        <a href="#about">О проекте</a>
+        <a href="#models">Модели</a>
+        <a href="#architecture">Архитектура</a>
+        <a href="#run">Запуск</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="https://github.com/gplyno/WAMler" target="_blank" rel="noopener">GitHub&nbsp;↗</a>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© <span id="year">2026</span> starlelab · WAMler</span>
+      <span>Сделано с нуля. Лицензия MIT.</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

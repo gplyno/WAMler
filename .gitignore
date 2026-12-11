@@ -1,0 +1,42 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+env/
+*.egg-info/
+
+# --- Caches / temp ---
+pip_cache/
+tmp/
+.cache/
+
+# --- Model weights & big artifacts ---
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.gguf
+*.npy
+*.npz
+*.parquet
+*.arrow
+*.zst
+*.zip
+*.tar
+*.tar.gz
+*.part
+
+# --- Data / checkpoints / exports ---
+data/
+checkpoints/
+exports/
+hf_format/
+
+# --- External ---
+llama.cpp/
+
+# --- OS ---
+.DS_Store
+.git-oauth-token
+.git-token
