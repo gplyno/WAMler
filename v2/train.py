@@ -179,11 +179,15 @@ def main():
             pass
 
     if args.compile:
-        try:
-            model = torch.compile(model)
-            print("[train] torch.compile enabled", flush=True)
-        except Exception as e:
-            print(f"[train] compile skipped: {e}", flush=True)
+        import shutil
+        if not any(shutil.which(c) for c in ("cc", "gcc", "clang")):
+            print("[train] torch.compile skipped: no C compiler found (Triton needs one)", flush=True)
+        else:
+            try:
+                model = torch.compile(model)
+                print("[train] torch.compile enabled", flush=True)
+            except Exception as e:
+                print(f"[train] compile skipped: {e}", flush=True)
 
     def raw_model():
         return getattr(model, "_orig_mod", model)

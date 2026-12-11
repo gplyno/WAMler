@@ -149,6 +149,36 @@ code {
   white-space: nowrap;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.lang-switch a {
+  color: var(--muted);
+  padding: 4px 0;
+  transition: color 0.15s ease;
+}
+
+.lang-switch a:hover {
+  color: var(--ink);
+}
+
+.lang-switch a[aria-current="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.lang-switch span {
+  color: var(--line);
+}
+
 .menu-btn {
   display: none;
   width: 36px;
@@ -1058,7 +1088,7 @@ code {
   }
 
   .hero h1 {
-    font-size: clamp(2.3rem, 11vw, 3rem);
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
   }
 
   .hero-actions {
