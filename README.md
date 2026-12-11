@@ -1,68 +1,91 @@
 # WAMler
 
-**WAMler** is a family of large language models (LLMs) being developed for experimental purposes. You can run it locally using applications such as **LM Studio**.
+**WAMler** is a family of compact open language models developed from scratch by
+the **starlelab** studio. Founded and led by **gplyno**.
 
-![WAMler](WAMler.png)
+[![WAMler](WAMler.png)](WAMler.png)
 
----
-
-## About
-
-WAMler is an open experimental project focused on exploring and experimenting with large language models. The repository currently contains only basic files: a description and an image. Training code, model weights, and installation instructions are **not** present in the repository.
-
-The project is in an early stage of development. Stay tuned for updates.
+WAMler models are designed to run **locally** in [LM Studio](https://lmstudio.ai/)
+and other GGUF-compatible tools.
 
 ---
 
-## Key points
+## Models
 
-- **Family of LLMs** — WAMler is positioned as a family of models, not a single model.
-- **Experimental focus** — development is aimed at researching LLM capabilities.
-- **Local execution** — models can be used offline via **LM Studio** and other compatible tools.
+| Model | Params | Layers | Context | Data | Status |
+|---|---|---|---|---|---|
+| `WAMler-v1` | ~180M | 12 | 1024 | TinyStories + dialogues | trained, legacy |
+| `WAMler-v2` | **503M (0.5B)** | 28 | 1024 | Wikipedia + Cosmopedia + Python + FineWeb-Edu | training |
 
----
+### v2 (0.5B) — current generation
 
-## Quick start (local run)
+- Decoder-only transformer, Llama-compatible semantics:
+  RMSNorm, RoPE (`rotate_half`), SwiGLU, 16 heads, `head_dim = 64`, no biases.
+- Byte-level BPE tokenizer with 16k vocabulary.
+- Chat special tokens: `<|endoftext|>` = 0, `<|user|>` = 1, `<|assistant|>` = 2.
+- Knows its identity: `WAMler-0.5b`, made by **starlelab**, founder **gplyno**.
+- Exported to GGUF with llama.cpp's official converter, so LM Studio loads it
+  correctly (v1 used a hand-written GGUF with a broken tokenizer declaration).
 
-At the moment, the repository does not contain ready-to-use weights or run scripts. However, you can:
-
-1. Download and install [LM Studio](https://lmstudio.ai/).
-2. Find a compatible WAMler model (once available) and load it into LM Studio.
-3. Run the model locally and experiment.
-
-> 💡 **Note:** actual links to model weights and instructions will appear here as the project develops.
-
----
-
-## Repository structure
-
-| File | Description |
-|------|-------------|
-| `README.md` | Main project description. |
-| `WAMler.png` | Image (logo/illustration for the project). |
-
-Other files (code, configs, weights) are **absent** from the repository.
+Full details and commands: [`v2/README.md`](v2/README.md).
 
 ---
 
-## Project status
+## Repository layout
 
-**Experimental development** — the project is actively evolving. Functionality and repository contents may change.
+```
+v1/                 first-generation model (~180M), training code and tokenizer
+v2/                 0.5B model: data pipeline, training, export, chat
+web/                bilingual (EN/RU) landing page
+llama.cpp/          external checkout used for GGUF conversion (git-ignored)
+```
+
+Large artifacts (datasets, checkpoints, GGUF files) are **not** committed.
 
 ---
 
-## Contributing
+## Quick start (v2)
 
-The project is open to ideas and suggestions. If you want to help develop WAMler, create an Issue or Pull Request in this repository.
+```bash
+cd v2
+pip install -r requirements.txt
+
+python download_data.py                    # download the training mix (~8 GB)
+python train_tokenizer.py                  # 16k BPE tokenizer
+python prepare_dataset.py --family wiki --tokens 200000000
+python prepare_dataset.py --family cosmo --tokens 600000000
+python prepare_dataset.py --family py   --tokens 200000000
+python prepare_dataset.py --merge
+python train.py --steps 20000 --batch-size 4 --grad-accum 2 --seq-len 1024
+```
+
+Chat with a checkpoint:
+
+```bash
+python chat.py --checkpoint checkpoints/best.pt
+```
+
+Export for LM Studio:
+
+```bash
+python export_gguf.py --checkpoint checkpoints/best.pt --name wamler-0.5b
+```
 
 ---
 
+## На русском
+
+WAMler — семейство компактных открытых языковых моделей студии **starlelab**
+(основатель — **gplyno**). Второе поколение `WAMler-0.5b` — модель на 503 млн
+параметров, обученная на смеси Википедии, учебников, Python-кода и веб-страниц.
+Запускается локально в LM Studio через GGUF. Подробности — в
+[`v2/README.md`](v2/README.md).
+
+---
 
 ## Contacts
 
-- **Author:** [gplyno](https://github.com/gplyno)
-- **Repository:** [github.com/gplyno/WAMler](https://github.com/gplyno/WAMler)
-
----
+- Author: [gplyno](https://github.com/gplyno)
+- Repository: [github.com/gplyno/WAMler](https://github.com/gplyno/WAMler)
 
 *WAMler is an experimental project. Use at your own risk.*

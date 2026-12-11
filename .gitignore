@@ -40,3 +40,7 @@ llama.cpp/
 .DS_Store
 .git-oauth-token
 .git-token
+
+# --- logs ---
+logs/
+*.log
