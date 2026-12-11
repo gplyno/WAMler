@@ -171,6 +171,7 @@ class WAMler(nn.Module):
         cos, sin = precompute_rope(cfg.head_dim, cfg.max_seq_len, cfg.rope_theta)
         self.register_buffer("rope_cos", cos, persistent=False)
         self.register_buffer("rope_sin", sin, persistent=False)
+        self.grad_checkpointing = False
         self.apply(self._init_weights)
 
     def _init_weights(self, module):
@@ -182,8 +183,14 @@ class WAMler(nn.Module):
     def forward(self, idx, targets=None):
         B, T = idx.shape
         x = self.tok_emb(idx)
+        ckpt = self.grad_checkpointing and self.training and torch.is_grad_enabled()
         for block in self.blocks:
-            x = block(x, self.rope_cos, self.rope_sin)
+            if ckpt:
+                x = torch.utils.checkpoint.checkpoint(
+                    block, x, self.rope_cos, self.rope_sin, use_reentrant=False
+                )
+            else:
+                x = block(x, self.rope_cos, self.rope_sin)
         x = self.norm(x)
         logits = self.lm_head(x)
         loss = None

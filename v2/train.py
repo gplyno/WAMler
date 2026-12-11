@@ -89,6 +89,8 @@ def main():
     ap.add_argument("--tokenizer", type=str, default="tokenizer/tokenizer.json")
     ap.add_argument("--dtype", choices=["bf16", "fp32"], default="bf16")
     ap.add_argument("--compile", action="store_true")
+    ap.add_argument("--grad-checkpoint", action="store_true")
+    ap.add_argument("--skip-final-save", action="store_true")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -146,6 +148,9 @@ def main():
         model = WAMler(cfg)
 
     model = model.to(device=device, dtype=dtype)
+    if args.grad_checkpoint:
+        model.grad_checkpointing = True
+        print("[train] gradient checkpointing enabled", flush=True)
     nparams = param_count(model)
     print(f"[train] params={nparams:,} ({nparams/1e9:.3f}B) dtype={dtype} vocab={vocab_size}", flush=True)
     dump_config(cfg, str(out_dir / "config.json"))
@@ -291,6 +296,9 @@ def main():
         stop_reason = "interrupted"
         print("[train] interrupted, saving...", flush=True)
     finally:
+        if args.skip_final_save:
+            print(f"[train] DONE ({stop_reason}) step={step} (no final save)", flush=True)
+            return
         vl = estimate_val(model, val_ids, args.seq_len, device, rng=np.random.default_rng(123))
         save_model(out_dir / "final.pt", step, vl, full=True)
         if vl < best_val:
