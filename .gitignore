@@ -46,3 +46,7 @@ logs/
 *.log
 .hf-token
 feedback.jsonl
+
+# --- downloaded corpora / prepared datasets (large) ---
+v2/dowlands dataset/
+v2/data_v3/

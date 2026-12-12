@@ -73,6 +73,28 @@ python train.py --resume auto
 python export_gguf.py --checkpoint checkpoints/best.pt --name wamler-0.5b --quant q4_k_m
 ```
 
+## Диалоговые датасеты (v3, отдельно от текущего претрейна)
+
+`prepare_chat_dataset.py` превращает скачанные диалоговые корпуса в наш
+uint16-поток с теми же спецтокенами и шаблоном, но пишет всё в `data_v3/`
+и **не трогает** `data/`, на которой учится текущая модель.
+
+```bash
+python prepare_chat_dataset.py                      # qa + dialog + friends
+python prepare_chat_dataset.py --exclude friends,qa # только диалоги
+```
+
+Что получается:
+
+- `data_v3/parts/{qa,dialog,friends}.npy` — по источникам
+- `data_v3/train_ids.npy`, `val_ids.npy` — общий поток (round-robin + identity-вставки)
+- `data_v3/meta.json` — счётчики и отброшенные примеры
+- `data_v3/text/preview.txt` — человекочитаемый превью формата
+
+Это SFT/чат-данные (~5.3M токенов): их стоит подмешивать в новую версию
+претрейна небольшим процентом (5–10%) или использовать для дообучения после
+претрейна, а не заменять ими основной корпус.
+
 ## Чат
 
 ```bash
