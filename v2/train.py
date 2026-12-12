@@ -126,26 +126,51 @@ def main():
 
     resume_path = args.resume
     if resume_path == "auto":
-        cand = out_dir / "latest.pt"
-        resume_path = str(cand) if cand.exists() else ""
-
-    if resume_path and os.path.exists(resume_path):
-        ck = torch.load(resume_path, map_location="cpu", weights_only=False)
-        cfg = WamlConfig(**ck["config"])
-        model = WAMler(cfg)
-        model.load_state_dict(ck["model"])
-        start_step = int(ck.get("step", 0))
-        best_val = float(ck.get("val_loss", best_val))
-        opt_state = ck.get("optimizer")
-        scaler_state = ck.get("scaler")
-        if "rng" in ck:
+        resume_path = ""
+        best_step = -1
+        for name in ("latest.pt", "latest_model.pt", "best.pt"):
+            cand = out_dir / name
+            if not cand.exists():
+                continue
             try:
-                rng.bit_generator.state = ck["rng"]
+                try:
+                    meta = torch.load(cand, map_location="cpu", mmap=True, weights_only=False)
+                except TypeError:
+                    meta = torch.load(cand, map_location="cpu", weights_only=False)
+                s = int(meta.get("step", 0))
+                del meta
             except Exception:
-                pass
-        print(f"[train] resumed {resume_path} @ step {start_step} val={best_val:.4f}", flush=True)
-    else:
+                s = -1
+            if s > best_step:
+                best_step, resume_path = s, str(cand)
+        print(f"[train] auto-resume picked {resume_path or '(none)'} (step={best_step})", flush=True)
+
+    model = None
+    if resume_path:
+        if not os.path.exists(resume_path):
+            print(f"[train] WARNING: resume checkpoint not found: {resume_path}", flush=True)
+        else:
+            ck = torch.load(resume_path, map_location="cpu", weights_only=False)
+            cfg = WamlConfig(**ck["config"])
+            cfg.max_seq_len = max(cfg.max_seq_len, args.seq_len)
+            model = WAMler(cfg)
+            missing, unexpected = model.load_state_dict(ck["model"], strict=False)
+            if missing or unexpected:
+                print(f"[train] WARNING: missing={len(missing)} unexpected={len(unexpected)}", flush=True)
+            start_step = int(ck.get("step", 0))
+            best_val = float(ck.get("val_loss", best_val))
+            opt_state = ck.get("optimizer")
+            scaler_state = ck.get("scaler")
+            if "rng" in ck:
+                try:
+                    rng.bit_generator.state = ck["rng"]
+                except Exception:
+                    pass
+            print(f"[train] resumed {resume_path} @ step {start_step} val={best_val:.4f} "
+                  f"optimizer={'yes' if opt_state else 'no'}", flush=True)
+    if model is None:
         model = WAMler(cfg)
+        print("[train] starting from scratch", flush=True)
 
     model = model.to(device=device, dtype=dtype)
     if args.grad_checkpoint:
@@ -298,14 +323,14 @@ def main():
     finally:
         if args.skip_final_save:
             print(f"[train] DONE ({stop_reason}) step={step} (no final save)", flush=True)
-            return
-        vl = estimate_val(model, val_ids, args.seq_len, device, rng=np.random.default_rng(123))
-        save_model(out_dir / "final.pt", step, vl, full=True)
-        if vl < best_val:
-            best_val = vl
-            save_model(out_dir / "best.pt", step, vl)
-        print(f"[train] DONE ({stop_reason}) step={step} val={vl:.4f} "
-              f"ppl={math.exp(min(vl, 20)):.1f} best={best_val:.4f}", flush=True)
+        else:
+            vl = estimate_val(model, val_ids, args.seq_len, device, rng=np.random.default_rng(123))
+            save_model(out_dir / "final.pt", step, vl, full=True)
+            if vl < best_val:
+                best_val = vl
+                save_model(out_dir / "best.pt", step, vl)
+            print(f"[train] DONE ({stop_reason}) step={step} val={vl:.4f} "
+                  f"ppl={math.exp(min(vl, 20)):.1f} best={best_val:.4f}", flush=True)
 
 
 if __name__ == "__main__":

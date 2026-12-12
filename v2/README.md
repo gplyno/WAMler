@@ -61,9 +61,13 @@ python prepare_dataset.py --family py    --tokens 150000000
 python prepare_dataset.py --merge
 
 # 5. обучение
-python train.py --steps 20000 --batch-size 4 --grad-accum 2 --seq-len 1024 --compile
-# продолжить:
-python train.py --resume auto --compile
+# NOTE: запускать в обычном терминале хоста. Если команду даёт агент из
+# OpenCode (Flatpak), нужен `flatpak-spawn --host ...`, иначе CUDA не видна.
+./start_training.sh          # resume auto + все флаги уже внутри
+# или вручную:
+python train.py --steps 60000 --batch-size 24 --grad-accum 1 --seq-len 1024 --grad-checkpoint
+# продолжить с самого свежего чекпоинта (выбирается по номеру шага):
+python train.py --resume auto
 
 # 6. экспорт в GGUF для LM Studio
 python export_gguf.py --checkpoint checkpoints/best.pt --name wamler-0.5b --quant q4_k_m

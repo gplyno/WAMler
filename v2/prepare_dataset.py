@@ -48,8 +48,9 @@ def chunk_text(text, max_chars=4000):
         start = end
 
 
-def encode_family(fam, tok, max_tokens, out_path):
-    files = sorted(RAW.glob(f"{fam}_*.parquet"))
+def encode_family(fam, tok, max_tokens, out_path, files=None):
+    if files is None:
+        files = sorted(RAW.glob(f"{fam}_*.parquet"))
     if not files:
         raise SystemExit(f"no files for family {fam} in {RAW}")
     eot = tok.token_to_id(EOT)
@@ -121,25 +122,31 @@ def merge(args):
 
     parts = {}
     for fam in FAMILIES:
-        p = PARTS / f"{fam}.npy"
-        if p.exists():
-            parts[fam] = np.load(p, mmap_mode="r")
-            print(f"[merge] {fam}: {len(parts[fam]):,} tokens", flush=True)
+        arrs = [np.load(p, mmap_mode="r") for p in
+                sorted(PARTS.glob(f"{fam}.npy")) + sorted(PARTS.glob(f"{fam}_*.npy"))
+                if p.exists()]
+        if arrs:
+            parts[fam] = arrs
+            print(f"[merge] {fam}: {sum(len(a) for a in arrs):,} tokens in {len(arrs)} part(s)", flush=True)
     if not parts:
         raise SystemExit("no parts found; tokenize families first")
 
     # Round-robin chunks keeps the mix uniform through the whole stream.
     chunk = 2_000_000
     order = []
-    cursors = {f: 0 for f in parts}
-    while any(cursors[f] < len(parts[f]) for f in parts):
-        for fam in parts:
-            c = cursors[fam]
-            if c < len(parts[fam]):
-                order.append((fam, c, min(c + chunk, len(parts[fam]))))
-                cursors[fam] = c + chunk
+    streams = [(fam, arr) for fam, arrs in parts.items() for arr in arrs]
+    cursors = [(fam, 0) for fam, _ in streams]
+    active = True
+    while active:
+        active = False
+        for i, (fam, arr) in enumerate(streams):
+            c = cursors[i][1]
+            if c < len(arr):
+                order.append((fam, arr, c, min(c + chunk, len(arr))))
+                cursors[i] = (fam, c + chunk)
+                active = True
 
-    total = sum(e - s for _, s, e in order)
+    total = sum(e - s for _, _, s, e in order)
     n_ident = max(1, total // args.identity_every)
     out_len = total + n_ident * len(identity_ids)
     print(f"[merge] total={total:,} identity inserts={n_ident} -> {out_len:,}", flush=True)
@@ -147,8 +154,8 @@ def merge(args):
     stream = np.empty(out_len, dtype=np.uint16)
     pos = 0
     since_ident = 0
-    for fam, s, e in order:
-        seg = np.asarray(parts[fam][s:e])
+    for fam, arr, s, e in order:
+        seg = np.asarray(arr[s:e])
         stream[pos:pos + len(seg)] = seg
         pos += len(seg)
         since_ident += len(seg)
@@ -183,6 +190,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--family", choices=list(FAMILIES))
     ap.add_argument("--tokens", type=int, default=200_000_000)
+    ap.add_argument("--file", default="", help="single raw parquet filename to tokenize")
+    ap.add_argument("--out-name", default="", help="part filename (default <family>.npy)")
     ap.add_argument("--merge", action="store_true")
     ap.add_argument("--tokenizer", default=str(BASE / "tokenizer" / "tokenizer.json"))
     ap.add_argument("--out-dir", default=str(BASE / "data"))
@@ -198,7 +207,13 @@ def main():
     tok = Tokenizer.from_file(args.tokenizer)
     vocab = tok.get_vocab_size()
     print(f"[prep] tokenizer vocab={vocab}", flush=True)
-    encode_family(args.family, tok, args.tokens, PARTS / f"{args.family}.npy")
+    out_name = args.out_name or args.family
+    if args.file:
+        # single-file mode
+        global RAW_FILES_OVERRIDE
+        encode_family(args.family, tok, args.tokens, PARTS / f"{out_name}.npy", files=[RAW / args.file])
+    else:
+        encode_family(args.family, tok, args.tokens, PARTS / f"{out_name}.npy")
 
 
 if __name__ == "__main__":

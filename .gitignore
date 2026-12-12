@@ -44,3 +44,5 @@ llama.cpp/
 # --- logs ---
 logs/
 *.log
+.hf-token
+feedback.jsonl
