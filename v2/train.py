@@ -128,7 +128,7 @@ def main():
     if resume_path == "auto":
         resume_path = ""
         best_step = -1
-        for name in ("latest.pt", "latest_model.pt", "best.pt"):
+        for name in ("final.pt", "latest.pt", "latest_model.pt", "best.pt"):
             cand = out_dir / name
             if not cand.exists():
                 continue
