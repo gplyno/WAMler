@@ -16,6 +16,7 @@ import argparse
 import json
 import math
 import os
+import signal
 import time
 from pathlib import Path
 
@@ -68,6 +69,16 @@ def atomic_save(obj, path):
 
 
 def main():
+    # Background jobs in non-interactive shells inherit SIG_IGN; override it so
+    # Ctrl+C / `kill -TERM` always reach the loop and trigger the save in
+    # `finally` (model + optimizer + RNG).
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+
+    def _graceful(signum, frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, _graceful)
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=20000)
     ap.add_argument("--batch-size", type=int, default=8)
