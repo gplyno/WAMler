@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PY="${PY:-../.venv_permanent/bin/python}"
+PY="${PY:-/home/gplyno/Documents/WAMler/.venv_permanent/bin/python}"
 mkdir -p logs checkpoints
 
 pkill -f "[t]rain.py --steps" 2>/dev/null || true
